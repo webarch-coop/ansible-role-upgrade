@@ -16,7 +16,6 @@ upgrade_reboot: false
 upgrade_restart: true
 upgrade_restart_skip:
   - dbus.service
-  - systemd-user
   - systemd-user.service
 upgrade_restart_skip_regex: '^valkey-.*'
 upgrade_verify: true

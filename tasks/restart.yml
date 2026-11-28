@@ -17,14 +17,25 @@
         daemon_reload: true
       when: upgrade_systemd_daemon_reexec | bool
 
-    - name: Restart systemd services
-      ansible.builtin.systemd_service:
-        name: "{{ upgrade_service }}"
-        state: restarted
-      loop: "{{ upgrade_services }}"
-      loop_control:
-        loop_var: upgrade_service
-        label: "{{ upgrade_service | ansible.builtin.regex_replace('[.]service$') }}"
+    - name: Restart systemd services in a block to catch errors
+      block:
+
+        - name: Restart systemd services
+          ansible.builtin.systemd_service:
+            name: "{{ upgrade_service }}"
+            state: restarted
+          loop: "{{ upgrade_services }}"
+          loop_control:
+            loop_var: upgrade_service
+            label: "{{ upgrade_service | ansible.builtin.regex_replace('[.]service$') }}"
+
+      rescue:
+
+        - name: Debug systemd services that were due to be restarted
+          ansible.builtin.debug:
+            msg:
+              - There was a problem with restarting systemd services, the services that were being restarted were
+              - "{{ upgrade_service | ansible.builtin.join(' ') }}"
 
     - name: A reboot is required but it is being skipped for now
       ansible.builtin.debug:
